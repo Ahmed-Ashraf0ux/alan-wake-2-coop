@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "name": "cauldron_lake_coop",
+  "title": "Cauldron Lake Co-op Combat, Loot, Doors, and Spawns",
+  "description": "Verifies host-authoritative Taken combat, darkness shield burn, loot pickup race, shortcut door/cult stash locks, and single-spawn guarantees in Cauldron Lake.",
+  "players": 2,
+  "start": {
+    "save": "cauldron_lake_shore",
+    "prepared": false
+  },
+  "objects": {
+    "TakenA": {"id": "taken_4096", "kind": "actor", "base": "taken_axe"},
+    "TakenB": {"id": "taken_4097", "kind": "actor", "base": "taken_axe"},
+    "TakenC": {"id": "taken_4098", "kind": "actor", "base": "taken_axe"},
+    "TakenBase": {"id": "taken_axe", "kind": "base"},
+    "SpawnEncounterBase": {"id": "taken_thrower_encounter", "kind": "base"},
+    "ServicePistol": {"id": "service_pistol", "kind": "item"},
+    "HealingPackWorld": {"id": "pickup_trauma_pad_01", "kind": "thing", "base": "trauma_pad"},
+    "HealingPackBase": {"id": "trauma_pad", "kind": "item"},
+    "FlaresBase": {"id": "hand_flare", "kind": "item"},
+    "ShortcutGate": {"id": "cauldron_shortcut_gate", "kind": "thing"},
+    "WitchHutDoor": {"id": "witch_hut_locked_door", "kind": "thing"},
+    "CultKeypad": {"id": "cult_stash_keypad", "kind": "thing"},
+    "CultStashBox": {"id": "cult_stash_container", "kind": "thing"},
+    "NurseryRhymeLockbox": {"id": "nursery_rhyme_lockbox", "kind": "thing"},
+    "WitchHutKey": {"id": "rusted_hut_key", "kind": "item"},
+    "ShoreSpawn": {"id": "cauldron_shore_marker", "kind": "place"},
+    "NearClearing": {"id": "cauldron_near_clearing", "kind": "place"},
+    "FarRidge": {"id": "cauldron_far_ridge", "kind": "place"},
+    "MurderSiteFact": {"id": "quest/murder_site_stage", "kind": "state"}
+  },
+  "reset": {
+    "keys": ["$MurderSiteFact"]
+  },
+  "refs": {
+    "raiders": ["$TakenA", "$TakenB", "$TakenC"],
+    "raider_base": "$TakenBase",
+    "weapon": "$ServicePistol",
+    "item": "$HealingPackWorld",
+    "item_base": "$HealingPackBase",
+    "container": "$CultStashBox",
+    "item_a": "$FlaresBase",
+    "item_b": "$HealingPackBase",
+    "door": "$ShortcutGate",
+    "locked_door": "$WitchHutDoor",
+    "device": "$CultKeypad",
+    "device_entry": "unlock",
+    "locked_box": "$NurseryRhymeLockbox",
+    "key": "$WitchHutKey",
+    "marker": "$ShoreSpawn",
+    "base": "$SpawnEncounterBase",
+    "quest": "$MurderSiteFact",
+    "stages": [
+      [10, [[1, "displayed", 1]]],
+      [20, [[1, "completed", 1], [2, "displayed", 1]]],
+      [30, [[2, "completed", 1]]]
+    ],
+    "stage_a": 10,
+    "stage_b": 20,
+    "reward_item": "$FlaresBase",
+    "near_pos": {"x": 15.0, "y": 15.0, "z": 0.0, "cell": "cauldron_lake"},
+    "far_pos": {"x": 3800.0, "y": 0.0, "z": 0.0, "cell": "cauldron_lake"}
+  },
+  "setup": [
+    {"id": "move_to_shore", "op": "move", "on": "all", "who": "player", "to": "$ShoreSpawn"},
+    {"id": "arm_players", "op": "give", "on": "all", "who": "player", "item": "$ServicePistol", "count": 1}
+  ],
+  "steps": [
+    {"id": "check_taken_alive", "op": "check", "on": "all", "kind": "dead", "ref": "$TakenA", "cmp": "==", "value": 0},
+    {"id": "host_kills_taken_a", "op": "kill", "on": "host", "ref": "$TakenA"},
+    {"id": "verify_taken_a_dead_everywhere", "op": "check", "on": "all", "kind": "dead", "ref": "$TakenA", "cmp": "==", "value": 1},
+    {"id": "guest_unlocks_hut_door", "op": "unlock", "on": "guest", "ref": "$WitchHutDoor"},
+    {"id": "verify_hut_door_unlocked", "op": "check", "on": "all", "kind": "locked", "ref": "$WitchHutDoor", "cmp": "==", "value": 0}
+  ]
+}

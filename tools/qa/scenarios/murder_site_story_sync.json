@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "name": "murder_site_story_sync",
+  "title": "Cauldron Lake Murder Site GlobalFact & Case Board Story Sync",
+  "description": "Verifies effect-capture story and GlobalFact replication across Host and Guest in Cauldron Lake without duplicating quest rewards or leaking Mind Place state.",
+  "players": 2,
+  "start": {
+    "save": "cauldron_lake_shore",
+    "prepared": false
+  },
+  "objects": {
+    "MurderSiteFact": {"id": "quest/murder_site_stage", "kind": "state"},
+    "WitchLadleClue": {"id": "story/cauldron_witch_ladle_clue", "kind": "state"},
+    "FlaresBase": {"id": "hand_flare", "kind": "item"},
+    "ShoreSpawn": {"id": "cauldron_shore_marker", "kind": "place"}
+  },
+  "reset": {
+    "keys": ["$MurderSiteFact", "$WitchLadleClue"]
+  },
+  "refs": {
+    "quest": "$MurderSiteFact",
+    "stages": [
+      [10, [[1, "displayed", 1]]],
+      [20, [[1, "completed", 1], [2, "displayed", 1]]],
+      [30, [[2, "completed", 1]]]
+    ],
+    "stage_a": 10,
+    "stage_b": 20,
+    "reward_item": "$FlaresBase"
+  },
+  "setup": [
+    {"id": "move_party_to_murder_site", "op": "move", "on": "all", "who": "player", "to": "$ShoreSpawn"}
+  ],
+  "steps": [
+    {"id": "host_sets_clue_fact", "op": "set_state", "on": "host", "key": "$WitchLadleClue", "value": 1, "dirties": ["$WitchLadleClue"]},
+    {"id": "check_clue_fact_synced", "op": "check", "on": "all", "kind": "state", "key": "$WitchLadleClue", "cmp": "==", "value": 1},
+    {"id": "guest_advances_murder_site_stage", "op": "set_state", "on": "guest", "key": "$MurderSiteFact", "value": 20, "dirties": ["$MurderSiteFact"]},
+    {"id": "check_murder_site_stage_synced", "op": "check", "on": "all", "kind": "state", "key": "$MurderSiteFact", "cmp": "==", "value": 20}
+  ]
+}
